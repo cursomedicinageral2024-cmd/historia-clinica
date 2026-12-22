@@ -79,7 +79,7 @@ let sel=0,tab='anam',erro=false;
 const chave=t=>t=='diag'?'diagForm':t;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){erro=true}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){erro=true}window.nuvemSync?.()};
 const nega=a=>/^\s*nega\.?\s*$/i.test(a||''),temAl=a=>!!a&&!nega(a),textoAl=a=>temAl(a)?'Alergias: '+a:nega(a)?'Nega alergias medicamentosas':'Sem alergias registadas (confirmar com o doente)';
 const campo=([n,l,t,r,d])=>t=='h'?`<h3 class="full">${l}</h3>`:`<label class="${t=='area'?'full':''}">${l}${t=='area'?`<textarea name="${n}" rows="3" ${r?'required':''}></textarea>`:t=='raca'?`<select name="${n}"><option value="">Escolher</option><option>Negra</option><option>Branca</option></select>`:t=='civil'?`<select name="${n}"><option value="">Escolher</option>${['Solteiro(a)','Casado(a)','União de facto','Divorciado(a)','Viúvo(a)'].map(o=>`<option>${o}</option>`).join('')}</select>`:t=='escol'?`<select name="${n}"><option value="">Escolher</option>${['Sem escolaridade','Alfabetização','Primário','Básico','Médio','Técnico-profissional','Superior'].map(o=>`<option>${o}</option>`).join('')}</select>`:String(t).startsWith('op:')?`<select name="${n}"><option value="">Escolher</option>${t.slice(3).split(',').map(o=>`<option>${o}</option>`).join('')}</select>`:t=='sexo'?`<select name="${n}"><option>Feminino</option><option>Masculino</option></select>`:t=='date'?`<input name="${n}" data-data inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" pattern="\\d{2}/\\d{2}/\\d{4}" ${r?'required':''}>`:`<input name="${n}" type="${t||'text'}" step="any" ${r?'required':''}>`}</label>`;
 // IMC = peso (kg) / altura (m)²; altura em cm (aceita também metros)
@@ -751,6 +751,96 @@ bd('fRes').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(
 try{const n=JSON.parse(await f.text());if(!Array.isArray(n)||!n.every(x=>x&&typeof x.nome=='string'&&typeof x.nid=='string'))throw 0;
 if(!confirm('Substituir os dados actuais pelos da cópia ('+n.length+' doentes)?'))return;
 D.splice(0,D.length,...n);sel=0;save();lista();ficha()}catch(x){alert('Ficheiro inválido. Escolha uma cópia de segurança criada por esta página.')}};
+})();
+</script>
+<!-- ===== Partilha em tempo real (Firebase) ===== -->
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+<script>
+(()=>{
+// SUBSTITUA pelo bloco firebaseConfig do seu projecto (Definições do projecto, As suas apps)
+const firebaseConfig={
+  apiKey:'AIzaSyD0rkQsgTVaKtQif3e8DLnrAdnlHFCddQQ',
+  authDomain:'historia-clinica-f3fe3.firebaseapp.com',
+  projectId:'historia-clinica-f3fe3'
+};
+if(!firebaseConfig.apiKey)return; // sem configuração, funciona como antes (só neste aparelho)
+const est=document.createElement('small');est.style.cssText='display:block;font-weight:700';document.querySelector('header').append(est);
+const estado=t=>{est.textContent=t};
+document.body.classList.add('fechado');
+const form=$('login');
+form.querySelector('.sub').textContent='Entre com o seu e-mail e senha';
+form.querySelector('label[for=senha]').insertAdjacentHTML('beforebegin','<label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required>');
+if(!window.firebase?.firestore){form.onsubmit=e=>{e.preventDefault();e.stopPropagation();$('errosenha').textContent='Sem ligação à internet. Recarregue a página.'};return}
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore(),col=db.collection('doentes'),ref=n=>col.doc(encodeURIComponent(n));
+const KB=K+'-base';
+let base={},activo=false,aEnviar=false,outra=false,timer,parar,aIniciar=false,redesenhar=false;
+const copia=x=>x===undefined?x:JSON.parse(JSON.stringify(x));
+const ordem=x=>Array.isArray(x)?x.map(ordem):x&&typeof x=='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,ordem(x[k])])):x;
+const txt=x=>JSON.stringify(ordem(x)),igual=(a,b)=>txt(a)===txt(b),obj=x=>x&&typeof x=='object'&&!Array.isArray(x);
+// Junta as alterações de duas pessoas: b = última versão comum, l = a minha, r = a do servidor
+function juntar(b,l,r){
+if(igual(l,b))return copia(r);if(igual(r,b))return copia(l);
+if(Array.isArray(l)&&Array.isArray(r)){const B=(b||[]).map(txt),L=l.map(txt),R=r.map(txt),fora=new Set(B.filter(x=>!L.includes(x)||!R.includes(x)));
+return copia([...r,...l.filter(x=>!R.includes(txt(x)))].filter(x=>!fora.has(txt(x))))}
+if(obj(l)&&obj(r)){const o={};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const v=juntar(b?.[k],l[k],r[k]);if(v!==undefined)o[k]=v}return o}
+return copia(l)}
+const guardarLocal=()=>{try{localStorage.setItem(K,JSON.stringify(D));localStorage.setItem(KB,JSON.stringify(base))}catch(e){}};
+const pendentes=()=>D.some(p=>!igual(p,base[p.nid]))||Object.keys(base).some(n=>!D.some(p=>p.nid==n));
+function desenhar(){
+const a=document.activeElement;
+if(a&&$('ficha').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){redesenhar=true;lista();return}
+redesenhar=false;lista();ficha()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(activo&&redesenhar)desenhar()},200));
+// Recebe um registo do servidor
+function receber(row){
+const nid=row.nid,actual=D[sel]?.nid,i=D.findIndex(p=>p.nid==nid);
+if(row.apagado){if(i>=0&&(!base[nid]||igual(D[i],base[nid])))D.splice(i,1);else if(i>=0){delete base[nid];return agendar()}delete base[nid]}
+else{const r=row.dados;
+if(i>=0)D[i]=juntar(base[nid],D[i],r);else if(!base[nid])D.push(copia(r));
+base[nid]=copia(r)}
+const j=D.findIndex(p=>p.nid==actual);sel=j>=0?j:0}
+async function enviarUm(nid){
+const local=copia(D.find(x=>x.nid==nid)); // o que vou enviar
+const novo=await db.runTransaction(async tx=>{
+const s=await tx.get(ref(nid)),row=s.exists?s.data():null,por=auth.currentUser.email,actualizado=firebase.firestore.FieldValue.serverTimestamp();
+if(!local){if(row&&!row.apagado)tx.update(ref(nid),{apagado:true,por,actualizado});return null}
+const n=row&&!row.apagado?juntar(base[nid],local,JSON.parse(row.json)):local;
+tx.set(ref(nid),{nid,json:JSON.stringify(n),apagado:false,por,actualizado});return n});
+if(!novo){delete base[nid];return}
+const i=D.findIndex(x=>x.nid==nid);if(i>=0){const fim=juntar(local,D[i],novo);if(!igual(fim,D[i])){D[i]=fim;redesenhar=true}}
+base[nid]=copia(novo)}
+async function enviar(){
+if(!activo)return;if(aEnviar){outra=true;return}aEnviar=true;
+try{const nids=new Set([...D.filter(p=>!igual(p,base[p.nid])).map(p=>p.nid),...Object.keys(base).filter(n=>!D.some(p=>p.nid==n))]);
+if(nids.size){estado('A enviar…');for(const n of nids)await enviarUm(n);guardarLocal();if(redesenhar)desenhar()}
+estado('Partilhado com a equipa')}
+catch(e){estado('Ainda não enviado. Vou tentar de novo.');console.error(e)}
+finally{aEnviar=false;if(outra){outra=false;agendar()}}}
+function agendar(){clearTimeout(timer);timer=setTimeout(enviar,500)}
+window.nuvemSync=()=>{if(activo){try{localStorage.setItem(KB,JSON.stringify(base))}catch(e){}agendar()}};
+const ler=d=>{const x=d.data();return{nid:x.nid,dados:JSON.parse(x.json),apagado:x.apagado}};
+async function iniciar(){
+if(activo||aIniciar)return;aIniciar=true;
+let snap;try{snap=await col.get({source:'server'})}catch(e){aIniciar=false;
+$('errosenha').textContent=e.code=='permission-denied'?'Este e-mail não está autorizado.':'Não foi possível ligar ao servidor.';return}
+let guardada=null;try{guardada=JSON.parse(localStorage.getItem(KB))}catch(e){}
+if(guardada)base=guardada;else{base={};D.splice(0,D.length)} // 1.ª vez: ignora os dados de demonstração
+snap.docs.map(ler).forEach(receber);sel=0;activo=true;aIniciar=false;
+document.body.classList.remove('fechado');guardarLocal();lista();ficha();estado('Partilhado com a equipa');agendar();
+parar=col.onSnapshot(q=>{const m=q.docChanges();if(!activo||!m.length)return;m.forEach(c=>receber(ler(c.doc)));guardarLocal();desenhar();if(pendentes())agendar()},
+e=>{console.error(e);estado('Ligação perdida. Recarregue a página.')})}
+form.onsubmit=async e=>{e.preventDefault();e.stopPropagation();$('errosenha').textContent='';
+try{await auth.signInWithEmailAndPassword($('email').value.trim(),$('senha').value);$('senha').value='';iniciar()}
+catch(x){$('errosenha').textContent='E-mail ou senha incorrectos, ou sem ligação.'}};
+$('sair').onclick=async e=>{e.stopPropagation();await enviar();
+if(pendentes()&&!confirm('Há alterações por enviar. Se sair, ficam só neste aparelho. Sair mesmo assim?'))return;
+const limpar=!pendentes();activo=false;parar?.();await auth.signOut();
+if(limpar){try{localStorage.removeItem(K);localStorage.removeItem(KB)}catch(e){}}location.reload()};
+addEventListener('online',agendar);setInterval(()=>{if(activo&&pendentes())enviar()},10000);
+auth.onAuthStateChanged(u=>{if(u)iniciar()});
 })();
 </script>
 </body>
