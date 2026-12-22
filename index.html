@@ -23,22 +23,42 @@ button{cursor:pointer;width:auto}.pri,[aria-pressed=true]{background:var(--acc);
 .box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:12px}
 .alerg{background:var(--warnbg);color:var(--warn);font-weight:700;padding:10px 16px;border-left:6px solid var(--warn);margin:12px 0}
 nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}label{font-size:.9rem;color:var(--mute)}.full{grid-column:1/-1}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}label{font-size:.9rem;color:var(--mute)}.full{grid-column:1/-1}.cls{display:block;font-size:.9rem;min-height:1.3em;color:var(--acc)}.cls.anorm{color:var(--warn)}.sug{background:var(--bg);border:1px dashed var(--acc);border-radius:8px;padding:12px;margin-bottom:14px}.sugt{font-weight:700;color:var(--acc);margin-bottom:8px}.sugb{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.sugb button{width:100%;text-align:left;border:1px solid var(--acc);border-radius:6px;padding:10px 12px;font-weight:700;background:var(--card);color:var(--ink);line-height:1.25}.sugb button:hover{background:var(--acc);color:var(--on)}.sug small{display:block;margin-top:8px;color:var(--mute)}
+.ori{display:block;font-size:.85rem;color:var(--ink);margin-top:2px}
 h3{margin:14px 0 0;font-size:1.05rem;border-bottom:2px solid var(--acc)}
 .reg{border-bottom:1px solid var(--line);padding:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 details{margin-top:14px}summary{cursor:pointer;font-weight:700}
 body.fechado main,body.fechado #sair,body:not(.fechado) #login{display:none}
 #login{display:block;max-width:340px;margin:48px auto;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:6px}
-#login input{margin:6px 0 12px}#sair{float:right}
+#login input{margin:6px 0 12px}#sair{float:right;margin-left:8px}#ferr{float:right}#ferr button{margin-left:6px;font-size:.85rem;padding:5px 8px}body.fechado #ferr{display:none}#imp{display:none}@media print{body>*{display:none!important}body>#imp{display:block!important;color:#000;background:#fff;padding:0}#imp h1{font-size:18pt}#imp h2{font-size:13pt;border-bottom:1px solid #000;margin:14pt 0 4pt}#imp p{margin:2pt 0;white-space:pre-wrap}}
+/* Ecrã de entrada */
+body.fechado{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(160deg,#00656f,#063a47 60%,#04222b)}
+body.fechado header{display:none}
+body.fechado #login{width:calc(100% - 32px);max-width:380px;margin:24px auto;padding:32px 24px;border:0;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center}
+#login svg{width:76px;height:76px;margin:0 auto 12px;display:block}
+#login .tit{font-size:1.35rem;font-weight:700;line-height:1.25;margin:0}
+#login .sub{margin:6px 0 22px;color:var(--mute);font-size:.95rem}
+#login label{display:block;text-align:left;font-weight:700}
+#login input{padding:13px 14px;border-radius:10px;font-size:1.05rem}
+#login .ver{display:flex;gap:8px;align-items:center;font-weight:400;margin-bottom:16px;cursor:pointer}
+#login .ver input{width:18px;height:18px;margin:0;accent-color:var(--acc)}
+#login .pri{width:100%;padding:13px;border-radius:10px;font-weight:700;font-size:1.05rem}
+#errosenha{color:var(--warn);font-weight:700;margin:10px 0 0;min-height:1.4em}
+#login .aviso{display:block;margin-top:8px;font-size:.8rem}
 </style>
 </head>
 <body class="fechado">
-<header><button type="button" id="sair">Sair</button><h1>História clínica electrónica</h1><small>Protótipo de demonstração. Não introduza dados de doentes reais.</small></header>
+<header><button type="button" id="sair">Sair</button><span id="ferr"><button type="button" id="bImp">Imprimir ficha</button> <button type="button" id="bCop">Cópia de segurança</button> <button type="button" id="bRes">Restaurar cópia</button><input type="file" id="fRes" accept=".json,application/json" hidden></span><h1>História clínica electrónica</h1><small>Protótipo de demonstração. Não introduza dados de doentes reais.</small></header>
 <form id="login">
+<svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="38" fill="#00656f"/><path d="M31 17h14v14h14v14H45v14H31V45H17V31h14z" fill="#fff"/><path d="M19 38h11l4-8 7 17 5-9h11" fill="none" stroke="#00656f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<p class="tit">História clínica electrónica</p>
+<p class="sub">Introduza a senha para continuar</p>
 <label for="senha">Senha de acesso</label>
 <input id="senha" type="password" autocomplete="current-password" autocapitalize="off" required>
+<label class="ver"><input type="checkbox" onchange="document.getElementById('senha').type=this.checked?'text':'password'"> Mostrar senha</label>
 <button class="pri">Entrar</button>
 <p id="errosenha" role="alert"></p>
+<small class="aviso">Protótipo de demonstração. Não introduza dados de doentes reais.</small>
 </form>
 <main>
 <aside>
@@ -60,8 +80,35 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){erro=true}};
 const nega=a=>/^\s*nega\.?\s*$/i.test(a||''),temAl=a=>!!a&&!nega(a),textoAl=a=>temAl(a)?'Alergias: '+a:nega(a)?'Nega alergias medicamentosas':'Sem alergias registadas (confirmar com o doente)';
-const campo=([n,l,t,r,d])=>t=='h'?`<h3 class="full">${l}</h3>`:`<label class="${t=='area'?'full':''}">${l}${t=='area'?`<textarea name="${n}" rows="${n=='hpp'||n=='pares'||n=='tmed'?24:n=='resumo'?18:n=='sindr'||n=='dprov'||n=='ddif'||n=='lab'||n=='imag'||['tger','tmed','compl','prev'].includes(n)?10:2}" placeholder="${n=='hpp'?MODELO_HPP:n=='pares'?MODELO_PARES:n=='tmed'?'Ex.: Furosemida 20 mg, VO, 8/8 h\n   Duração: enquanto houver congestão':d||''}" ${r?'required':''}></textarea>`:t=='raca'?`<select name="${n}"><option value="">Escolher</option><option>Negra</option><option>Branca</option></select>`:t=='civil'?`<select name="${n}"><option value="">Escolher</option>${['Solteiro(a)','Casado(a)','União de facto','Divorciado(a)','Viúvo(a)'].map(o=>`<option>${o}</option>`).join('')}</select>`:t=='escol'?`<select name="${n}"><option value="">Escolher</option>${['Sem escolaridade','Alfabetização','Primário','Básico','Médio','Técnico-profissional','Superior'].map(o=>`<option>${o}</option>`).join('')}</select>`:String(t).startsWith('op:')?`<select name="${n}"><option value="">Escolher</option>${t.slice(3).split(',').map(o=>`<option>${o}</option>`).join('')}</select>`:t=='sexo'?`<select name="${n}"><option>Feminino</option><option>Masculino</option></select>`:t=='date'?`<input name="${n}" data-data inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" pattern="\\d{2}/\\d{2}/\\d{4}" ${r?'required':''}>`:`<input name="${n}" type="${t||'text'}" step="any" ${r?'required':''}>`}</label>`;
+const campo=([n,l,t,r,d])=>t=='h'?`<h3 class="full">${l}</h3>`:`<label class="${t=='area'?'full':''}">${l}${t=='area'?`<textarea name="${n}" rows="${n=='expend'||n=='terap'||n=='hda'?20:n=='hpp'||n=='pares'||n=='tmed'?24:n=='resumo'?18:n=='sindr'||n=='dprov'||n=='ddif'||n=='lab'||n=='imag'||['tger','tmed','compl','prev'].includes(n)?10:2}" ${r?'required':''}></textarea>`:t=='raca'?`<select name="${n}"><option value="">Escolher</option><option>Negra</option><option>Branca</option></select>`:t=='civil'?`<select name="${n}"><option value="">Escolher</option>${['Solteiro(a)','Casado(a)','União de facto','Divorciado(a)','Viúvo(a)'].map(o=>`<option>${o}</option>`).join('')}</select>`:t=='escol'?`<select name="${n}"><option value="">Escolher</option>${['Sem escolaridade','Alfabetização','Primário','Básico','Médio','Técnico-profissional','Superior'].map(o=>`<option>${o}</option>`).join('')}</select>`:String(t).startsWith('op:')?`<select name="${n}"><option value="">Escolher</option>${t.slice(3).split(',').map(o=>`<option>${o}</option>`).join('')}</select>`:t=='sexo'?`<select name="${n}"><option>Feminino</option><option>Masculino</option></select>`:t=='date'?`<input name="${n}" data-data inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" pattern="\\d{2}/\\d{2}/\\d{4}" ${r?'required':''}>`:`<input name="${n}" type="${t||'text'}" step="any" ${r?'required':''}>`}</label>`;
 // IMC = peso (kg) / altura (m)²; altura em cm (aceita também metros)
+const nv=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isNaN(n)?null:n};
+const NORMAIS=['Ótima','Normal','Apirético (afebril)','Normocardia','Eupneia'];
+const CLS={
+glasgow:v=>{const t=Number(String(v??'').trim());return !Number.isInteger(t)||t<3||t>15?'':t==15?'Normal':t>=13?'Alteração ligeira':t>=9?'Alteração moderada':'Alteração grave (coma)'},
+ta:v=>{const m=/(\d{2,3})\s*[\/x]\s*(\d{2,3})/.exec(v||'');if(!m)return'';const a=+m[1],d=+m[2];if(a<90||d<60)return'Hipotenso';if(a>=180||d>=110)return'HTA estágio 3 (grave/crise hipertensiva)';if(a>=140&&d<90)return'HTA sistólica isolada';if(a>=160||d>=100)return'HTA estágio 2 (moderada)';if(a>=140||d>=90)return'HTA estágio 1 (leve)';if(a>=130||d>=85)return'Limítrofe';if(a>=120||d>=80)return'Normal';return'Ótima'},
+temp:v=>{const t=nv(v);if(t===null||t<25||t>45)return'';return t<36?'Hipotermia':t<37.3?'Apirético (afebril)':t<37.8?'Febrícula (subfebril)':t<39?'Hipertermia':t<=40?'Pirexia':'Hiperpirexia'},
+imc:v=>{const t=nv(v);if(t===null||t<8||t>80)return'';return t<18.5?'Desnutrido':t<25?'Normal':t<30?'Sobrepeso':'Obeso (obesidade)'},
+fc:v=>{const t=nv(v);if(t===null||t<20||t>300)return'';return t<60?'Bradicardia':t<=100?'Normocardia':'Taquicardia'},
+fr:v=>{const t=nv(v);if(t===null||t<4||t>80)return'';return t<12?'Bradipneia':t<=20?'Eupneia':'Taquipneia'},
+spo:v=>{const t=nv(v);if(t===null||t<30||t>100)return'';return t>=95?'Normal':t>=90?'Hipoxemia ligeira':t>=85?'Hipoxemia moderada':'Hipoxemia grave'}};
+const condutaGCS=(v,anos)=>{if(!CLS.glasgow(v)||anos<18)return'';const t=+v;
+if(t<=8)return'Conduta: EMERGÊNCIA. Médico já; ABC e via aérea; O₂; glicemia; TAC; UCI.';
+if(t<=12)return'Conduta: urgente. Médico; ABC; glicemia; TAC se indicada; internar e vigiar.';
+if(t<=14)return'Conduta: observar de 30 em 30 min; glicemia; procurar causa.';
+return'Conduta: se trauma, avaliar risco e explicar sinais de alarme.'};
+const condPiora=' Se piorar, reavaliar já.';
+const classif=(n,v,anos)=>CLS[n]&&anos>=18?CLS[n](v):'';
+const clTxt=(k,v)=>{const x=classif(k,v,D[sel]?idade(D[sel].nasc):0);return x?' ('+x.toLowerCase()+')':''};
+const orientO2=(v,anos)=>{const t=nv(v);if(t===null||t<30||t>100||anos<18)return'';
+if(t>=95)return'Orientação: sem oxigénio.';
+const D=' Se DPOC, alvo 88–92 %.';
+if(t>=90)return'Orientação: vigiar; se dispneia, oxigénio 1–2 L/min.'+D;
+if(t>=85)return'Orientação: dar oxigénio 2–4 L/min e avisar o médico.'+D;
+return'Orientação: oxigénio já, 10–15 L/min com máscara de reservatório; chamar o médico.'+D};
+function atualizaSV(k){const f=$('reg'),o=$('cls_'+k);if(!f||!o||!f.elements[k])return;let r=classif(k,f.elements[k].value,idade(D[sel].nasc));o.textContent=r;o.className='cls'+(r&&!NORMAIS.includes(r)?' anorm':'');if(k=='spo'){const oi=$('ori_spo');if(oi)oi.textContent=orientO2(f.elements.spo.value,idade(D[sel].nasc))}if(k=='glasgow'){const oi=$('ori_glasgow'),c=condutaGCS(f.elements.glasgow.value,idade(D[sel].nasc));if(oi)oi.textContent=c&&c+condPiora}}
+function marcarSV(){const f=$('reg');if(!f)return;for(const k in CLS){const el=f.elements[k];if(!el)continue;if(!$('cls_'+k))el.insertAdjacentHTML('afterend','<b class="cls" id="cls_'+k+'"></b>'+(k=='spo'||k=='glasgow'?`<small class="ori" id="ori_${k}"></small>`:''));atualizaSV(k)}}
+document.addEventListener('input',e=>{const n=e.target.name,f=e.target.form;if(!f||f.id!='reg')return;if(CLS[n])atualizaSV(n);if(n=='peso'||n=='altura')setTimeout(()=>atualizaSV('imc'),0)});
 const calcIMC=(peso,altura)=>{const num=v=>parseFloat(String(v??'').replace(',','.')),p=num(peso),a=num(altura),m=a<3?a:a/100;return p>0&&m>=0.4&&m<=2.5?(p/(m*m)).toFixed(1):''};
 const P=s=>s.trim().split('\n').map(l=>{if(l[0]=='#')return['',l.slice(1),'h'];const[n,t,d,k]=l.split('|');return[n,t,k||'area',0,d||'']});
 const sis=(k,t,o)=>'#'+t+'\n'+o.split(',').map(x=>k+'_'+x+'|'+{ins:'Inspecção',pal:'Palpação',per:'Percussão',aus:'Auscultação'}[x]).join('\n');
@@ -82,6 +129,124 @@ IX e X (Glossofaríngeo e Vago): úvula central/desviada; reflexo do vómito pre
 XI (Acessório): força do esternocleidomastoideu e do trapézio mantida/diminuída.
 XII (Hipoglosso): língua centrada/desviada, sem/com atrofia ou fasciculações.`;
 const DOC={
+obs:P(`#Identificação do doente
+nome|Nome||text
+nid|NID||text
+sexo|Sexo||sexo
+idade|Idade (anos)||text
+raca|Raça||raca
+civil|Estado civil||civil
+bairro|Residência / bairro||text
+escol|Nível de escolaridade||escol
+profissao|Profissão||text
+natural|Naturalidade||text
+nacion|Nacionalidade||text
+relig|Religião||text
+contacto|Contacto do doente ou familiar||text
+#1. Admissão na sala de observação
+data|Data de entrada||date
+hora|Hora de entrada||time
+proven|Proveniência||op:Urgência,Consulta externa,Enfermaria,Transferido de outra unidade sanitária,Outro
+ncama|Cama n.º||text
+autor|Profissional que admite||text
+motivo|Motivo de admissão em observação
+#2. História
+queixa|Queixa principal
+hda|História da doença actual (resumo)
+passado|Antecedentes patológicos (HTA, DM, HIV/TARV, TB, asma, internamentos)
+medic|Medicação habitual
+alerg_med|Alergias
+feito|Terapêutica já administrada antes da entrada (dose, via, hora)
+#3. Sinais vitais à entrada
+ta|Tensão arterial (mmHg)||text
+fc|Freq. cardíaca (bpm)||number
+fr|Freq. respiratória (cpm)||number
+temp|Temperatura (°C)||number
+spo|SpO₂ (%)||number
+glic|Glicemia capilar (com unidade)||text
+glasgow|Glasgow (3 a 15)||number
+peso|Peso (kg)||number
+altura|Altura (cm)||number
+imc|IMC (kg/m²), calculado||text
+#4. Exame físico
+geral|Estado geral, consciência, mucosas, hidratação, edema
+resp|Aparelho respiratório
+cardio|Aparelho cardiovascular
+abdom|Abdómen
+neuro|Sistema nervoso
+outros|Outros achados
+#5. Exames auxiliares
+exfeitos|Resultados disponíveis
+expend|Exames pedidos e pendentes
+#6. Diagnósticos
+dprov|Diagnóstico provisório
+ddif|Diagnósticos diferenciais
+#7. Plano
+dieta|Dieta e hidratação
+monit|Monitorização (sinais vitais, frequência, balanço hídrico)
+terap|Terapêutica (dose, via, frequência)
+alarme|Sinais de alarme: quando chamar o médico
+reaval|Reavaliação prevista e critérios de alta, internamento ou transferência`),
+urg:P(`#Identificação do doente
+nome|Nome||text
+nid|NID||text
+sexo|Sexo||sexo
+idade|Idade (anos)||text
+raca|Raça||raca
+civil|Estado civil||civil
+bairro|Residência / bairro||text
+escol|Nível de escolaridade||escol
+profissao|Profissão||text
+natural|Naturalidade||text
+nacion|Nacionalidade||text
+relig|Religião||text
+contacto|Contacto do doente ou familiar||text
+#1. Admissão
+data|Data de entrada||date
+hora|Hora de entrada||time
+proven|Proveniência||text
+chegada|Meio de chegada||op:Pelos próprios meios,Ambulância,Trazido por familiares,Transferido de outra unidade sanitária,Outro
+acomp|Acompanhante e contacto||text
+autor|Profissional que admite||text
+#2. Triagem
+prior|Prioridade||op:Vermelho (emergência),Laranja (muito urgente),Amarelo (urgente),Verde (pouco urgente),Azul (não urgente)
+queixa|Queixa principal
+#3. Sinais vitais à entrada
+ta|Tensão arterial (mmHg)||text
+fc|Freq. cardíaca (bpm)||number
+fr|Freq. respiratória (cpm)||number
+temp|Temperatura (°C)||number
+spo|SpO₂ (%)||number
+glic|Glicemia capilar (com unidade)||text
+glasgow|Glasgow (3 a 15)||number
+dor|Dor (0 a 10)||number
+peso|Peso (kg)||number
+altura|Altura (cm)||number
+imc|IMC (kg/m²), calculado||text
+#4. Avaliação primária (ABCDE)
+abc_a|A (Via aérea): permeabilidade, coluna cervical
+abc_b|B (Respiração): esforço, expansão, auscultação
+abc_c|C (Circulação): pulsos, enchimento capilar, hemorragia
+abc_d|D (Neurológico): consciência, pupilas, défices focais
+abc_e|E (Exposição): lesões, exantema, edema, temperatura
+#5. História dirigida (SAMPLE)
+sinais_s|S (Sinais e sintomas): história da doença actual
+alerg_med|A (Alergias)
+medic|M (Medicação habitual)
+passado|P (Passado): doenças, cirurgias, HIV, TB, gravidez
+ultima|L (Última refeição): hora e o que ingeriu
+eventos|E (Eventos): o que aconteceu antes da entrada
+#6. Exame físico dirigido
+exdir|Achados relevantes
+#7. Avaliação e plano
+hip|Hipóteses diagnósticas
+exped|Exames pedidos e resultados
+conduta|Conduta e terapêutica administrada (dose, via, hora)
+reaval|Reavaliação (hora e resposta)
+#8. Destino
+destino|Destino||op:Alta,Observação,Internamento,Bloco operatório,Cuidados intensivos,Transferência,Óbito
+servico|Serviço ou unidade de destino||text
+hsaida|Hora de saída da urgência||time`),
 anam:P(`#Dados da consulta
 data|Data||date
 hora|Hora||time
@@ -101,6 +266,7 @@ profissao|Profissão||text
 natural|Naturalidade||text
 nacion|Nacionalidade||text
 relig|Religião||text
+contacto|Contacto do doente ou familiar||text
 proven|Proveniência||text
 fonte|História fornecida por||text
 #2. Queixa principal
@@ -109,7 +275,6 @@ queixa|Motivo de internamento|Nas palavras do doente
 hda|HDA|Início, localização, tipo, intensidade, frequência, circunstâncias, factores agravantes e aliviantes, sintomas acompanhantes, medicamentos tomados
 #4. História patológica pregressa
 hpp|Antecedentes (escolher refere ou nega e preencher os espaços)
-alerg_med|Alergia medicamentosa|Qual é? Escrever Nega se não houver
 #5. História pessoal e social
 hps|HPS|Casa, latrina, agregado, álcool, tabaco, drogas, contacto com TB, viagens
 gineco|História ginecológica|Menarca/menopausa, DIU, gestações, paridade, abortos, anticoncepção
@@ -144,45 +309,77 @@ pani|Panículo adiposo|Conservado, aumentado, diminuído
 #Sinais vitais
 ta|Tensão arterial (mmHg)||text
 temp|Temperatura (°C)||number
-pulso|Pulso|Frequência, ritmo, intensidade|text
 fc|Freq. cardíaca (bpm)||number
 fr|Freq. respiratória (cpm)||number
 spo|SpO₂ (%)||number
-o2|SpO₂ medida em||op:Ar ambiente,Oxigenoterapia
-o2lit|Se oxigenoterapia: débito (L/min) e dispositivo||text
-#2. Exame físico regional: cabeça
-cran_ins|Crânio: inspecção|Forma, couro cabeludo, inserção do cabelo
-cran_pal|Crânio: palpação|Pontos dolorosos, fontanelas, tumores
-cran_aus|Crânio: auscultação|Ruídos ou sopros
-face|Face|Cor, fácies típica ou atípica, simetria
-olhos|Olhos|Pálpebras, conjuntivas, escleróticas, pupilas, reflexos, acuidade, campo visual
-nariz|Nariz|Adejo, rinorreia, seios, septo
-ouvid|Ouvidos|Otorreia, corpo estranho, Rinne, Weber
-boca|Boca|Ulcerações, dentes
-lingua|Língua|Papilas, cor, humidade, placas
+#2. Exame físico regional
+#Exame da cabeça
+#Crânio
+cran_ins|Inspecção
+cran_pal|Palpação
+#Face
+face|Face
+#Olhos
+olhos|Inspecção
+palp|Pálpebras
+cilios|Cílios
+pupilas|Pupilas
+conj|Conjuntivas e escleróticas
+#Orelhas
+ouvid_ins|Inspecção
+ouvid_pal|Palpação
+#Nariz
+nariz|Inspecção
+#Boca
+boca|Boca e língua
 ${sis('pesc','Pescoço','ins,pal,aus')}
-${sis('torax','Tórax','ins,pal')}
-${sis('eresp','Sistema respiratório','ins,pal,per,aus')}
-${sis('ecard','Sistema cardiovascular','ins,pal,per,aus')}
-#Mamas e axilas
-mamas|Mamas e axilas|Simetria, mamilos, secreções, nódulos, adenomegalias
-${sis('abd','Abdómen','ins,aus,per,pal')}
-${sis('euri','Sistema renal','ins,pal,per,aus')}
-#Rectal, genitália, membros e coluna
-rectal|Exame rectal|Região perianal, tónus, conteúdo, próstata
-genit|Genitália externa|Inspecção e palpação
-membros|Membros superiores e inferiores|Simetria, mobilidade, alterações cutâneas, tónus, pulsos
-col|Coluna vertebral|Mobilidade, deformações, dor, massas
+${sis('torax','Exame do tórax','ins,pal')}
+#Exame respiratório
+eresp_ins|Inspecção estática
+eresp_din|Inspecção dinâmica
+eresp_pal|Palpação
+eresp_per|Percussão
+eresp_aus|Auscultação
+${sis('ecard','Exame cardiovascular','ins,pal,per,aus')}
+#Abdómen
+abd_ins|Inspecção
+abd_aus|Auscultação
+abd_per|Percussão
+abd_pal|Palpação superficial
+abd_prof|Palpação profunda
+#Exame dos membros superiores e inferiores
+membros|Inspecção
+membros_pal|Palpação
+#Exame da coluna vertebral
+col_ins|Inspecção
+col_pal|Palpação
 #Exame neurológico
-enerv|Estado mental|Consciência, orientação, memória, praxia
-motil|Motilidade|Atrofia, movimentos involuntários, tónus, força
-reflex|Reflexos|Osteotendinosos e cutâneos
-sensib|Sensibilidade|Superficial e profunda
-coord|Coordenação|Dedo-nariz, Romberg
-marcha|Marcha
-mening|Sinais meníngeos|Rigidez da nuca, Kernig, Brudzinski
-esfinc|Funções esfincterianas
-pares|Nervos cranianos|I a XII`),
+enerv|Exame neurológico, resumo
+#Pares cranianos
+pc1|Nervo olfactório (I)
+pc2|Nervo óptico (II)
+pc346|Nervo oculomotor (III), troclear (IV) e abducente (VI)
+pc5|Nervo trigémio (V): porção motora e sensitiva
+pc7|Nervo facial (VII): porção motora e sensitiva
+pc8|Nervo vestibulococlear (VIII): porção coclear e vestibular
+pc910|Nervo glossofaríngeo (IX) e vago (X)
+pc11|Nervo acessório (XI)
+pc12|Nervo hipoglosso (XII)
+#Motricidade
+tonus|Tónus muscular
+forca|Força muscular
+trofismo|Trofismo
+#Reflexos
+refl_ost|Osteotendinosos
+refl_cut|Cutâneo-plantares
+#Coordenação
+coord_din|Dinâmica
+coord_est|Estática
+#Sensibilidade
+sens_sup|Superficial (térmica e táctil)
+sens_prof|Profunda (dolorosa)
+#Sinais meníngeos
+mening|Rigidez da nuca, Kernig e Brudzinski`),
 diag:P(`#III. Resumo
 resumo|Resumo da história|Anamnese e dados positivos do exame físico
 #IV. Diagnósticos sindrómicos
@@ -199,17 +396,21 @@ ddef|Diagnóstico definitivo
 #IX. Tratamento
 tger|Medidas gerais
 tmed|Terapêutica e procedimentos
-#X a XII
+#X. Prognóstico
 progn|Prognóstico
+#XI. Complicações
 compl|Complicações
+#XII. Medidas preventivas
 prev|Medidas preventivas`)};
 const T={
+urg:['Nota de entrada (Urgência)',DOC.urg],
+obs:['Nota de entrada (Observação de Medicina)',DOC.obs],
 anam:['I. Anamnese',DOC.anam],
 exame:['II. Exame físico',DOC.exame],
 diag:['III a VI. Resumo e diagnósticos',DOC.diag],
 plano:['VII a XII. Exames e tratamento',DOC.plano],
 notas:['Evolução clínica',[['s','Subjectivo (queixas)','area',1],['o','Objectivo (exame)','area'],['a','Avaliação','area'],['p','Plano','area'],['prof','Profissional','',1]],r=>[r.dia&&'Dia de internamento: D'+r.dia,r.dx&&'Diagnósticos:\n'+r.dx,`S: ${r.s}\nO: ${r.o}\nA: ${r.a}\nP: ${r.p}`,r.feitos&&'Exames feitos: '+r.feitos,r.pend&&'Exames pendentes: '+r.pend].filter(Boolean).join('\n')],
-sinais:['Sinais vitais',[['ta','Tensão arterial (mmHg)'],['fc','Freq. cardíaca (bpm)','number'],['fr','Freq. respiratória (cpm)','number'],['temp','Temperatura (°C)','number'],['spo','SpO₂ (%)','number'],['o2','SpO₂ medida em','op:Ar ambiente,Oxigenoterapia'],['o2lit','Se oxigenoterapia: débito (L/min) e dispositivo'],['prof','Profissional','',1]],r=>`TA ${r.ta||'—'}, FC ${r.fc||'—'}, FR ${r.fr||'—'}, T ${r.temp||'—'} °C, SpO₂ ${r.spo||'—'} %${r.o2?` (${r.o2.toLowerCase()}${r.o2lit?', '+r.o2lit:''})`:''}`],
+sinais:['Sinais vitais',[['ta','Tensão arterial (mmHg)'],['fc','Freq. cardíaca (bpm)','number'],['fr','Freq. respiratória (cpm)','number'],['temp','Temperatura (°C)','number'],['spo','SpO₂ (%)','number'],['prof','Profissional','',1]],r=>`TA ${r.ta||'—'}${clTxt('ta',r.ta)}, FC ${r.fc||'—'}${clTxt('fc',r.fc)}, FR ${r.fr||'—'}${clTxt('fr',r.fr)}, T ${r.temp||'—'} °C${clTxt('temp',r.temp)}, SpO₂ ${r.spo||'—'} %${clTxt('spo',r.spo)}`],
 presc:['Prescrições',[['med','Medicamento','',1],['dose','Dose','',1],['via','Via','',1],['freq','Frequência','',1],['dur','Duração do tratamento','',1],['prof','Prescritor','',1]],r=>`${r.med} ${r.dose}, ${r.via}, ${r.freq}${r.dur?', duração: '+r.dur:''}`]};
 const NP=[['nome','Nome completo','',1],['nid','NID','',1],['nasc','Data de nascimento','date',1],['sexo','Sexo','sexo'],['cama','Serviço e cama'],['alerg','Alergias'],['diag','Diagnóstico']];
 const idade=d=>{const n=new Date(d),h=new Date();let i=h.getFullYear()-n.getFullYear();if(h<new Date(h.getFullYear(),n.getMonth(),n.getDate()))i--;return i};
@@ -268,6 +469,18 @@ dif(pn,'Tuberculose pulmonar','excluir com baciloscopia ou GeneXpert');
 dif(ma,'Sepse','procurar foco e sinais de disfunção de órgãos');
 dif(me,'Malária cerebral','excluir com teste de malária antes de concluir');
 return{nomes:D.map(x=>x[0]),sindr:txt(S),dprov:txt(D),ddif:txt(F.map(([n,j])=>[n,[j]])),urg:U}}
+function sugerirDefProg(p){const x=sugerirDx(p),e=p.exame||{},a=p.anam||{},num=v=>parseFloat(String(v??'').replace(',','.'));
+const dp=(p.diagForm?.dprov||'').split('\n').map(l=>/^\s*\d+\.\s*(.+?)(?:\s+—\s+justificação:.*)?$/.exec(l)?.[1]).filter(Boolean);
+const nomes=dp.length?dp:x.nomes;if(!nomes.length)return{};
+const CONF=[['Insuficiência','ecocardiograma com Doppler, electrocardiograma e radiografia do tórax'],['Derrame','radiografia do tórax e estudo do líquido pleural'],['Valvulopatia','ecocardiograma com Doppler'],['Anemia','hemograma e estudo da causa'],['Pneumonia','radiografia do tórax e hemograma'],['Malária','teste rápido ou gota espessa'],['Meningite','punção lombar com estudo do líquido cefalorraquidiano'],['Tuberculose','GeneXpert (MTB/RIF) e radiografia do tórax']];
+const feitos=nomesEx(p,true);
+const ddef=nomes.map((n,i)=>{const c=CONF.find(([k])=>semAc(n).startsWith(semAc(k)));return `${i+1}. ${n}${c?' (confirmar com '+c[1]+')':''}`}).join('\n')+'\n'+(feitos?'Exames já feitos: '+feitos+'.':'Sem exames feitos: manter como diagnóstico provisório até confirmar.');
+const m=/(\d{2,3})\s*[\/x]\s*\d{2,3}/.exec(e.ta||''),F=[...x.urg];
+if(num(e.temp)>=40)F.push('temperatura '+num(e.temp)+' °C');if(+(a.idade||idade(p.nasc))>=65)F.push('idade igual ou superior a 65 anos');
+const t=semAc(a.hpp||'');if(/\b(sp|seropositivo|tarv)\b/.test(t)&&!/nega[^.;]{0,60}\b(tarv|seropositivo)\b/.test(t))F.push('HIV: ver contagem de CD4 e carga viral');
+if(nomes.some(n=>semAc(n).startsWith('meningite')))F.push('meningite');
+const progn=F.length>=2||x.urg.length?'Reservado nas primeiras 24 a 48 horas, a reavaliar. Factores de gravidade: '+F.join('; ')+'. Depende da resposta ao tratamento inicial.':F.length?'Bom, com vigilância. Atenção a: '+F[0]+'. Depende da adesão ao tratamento e ao seguimento.':'Bom, com tratamento adequado e adesão ao seguimento. Sem sinais de gravidade registados.';
+return{ddef,progn}}
 function sugerirExames(p){const x=sugerirDx(p),L=new Map(),I=new Map();
 const add=(m,ex,m2)=>{(m.get(ex)||m.set(ex,[]).get(ex)).push(m2)};
 const R={'Insuficiência':[[['Hemograma','anemia como factor agravante'],['Ureia, creatinina e electrólitos (Na, K)','lesão renal e alterações que condicionam o tratamento'],['BNP ou NT-proBNP, se disponível','insuficiência cardíaca'],['Glicemia, perfil hepático e teste de HIV','comorbilidades e congestão hepática']],[['Electrocardiograma','arritmia, isquemia e hipertrofia'],['Radiografia do tórax PA','cardiomegalia, congestão pulmonar e derrame'],['Ecocardiograma com Doppler','insuficiência cardíaca, fracção de ejecção e causa']]],
@@ -305,41 +518,54 @@ if(tem('Pneumonia')){cur='PNEUMONIA';junta(M,'Antibiótico segundo o protocolo n
 if(tem('Malária')){cur='MALÁRIA';junta(M,'Após teste positivo: arteméter-lumefantrina se não complicada, artesunato endovenoso se grave: eliminar o parasita');junta(C,'Malária grave','Anemia');junta(V,'Rede mosquiteira impregnada')}
 if(tem('Meningite')){cur='MENINGITE';junta(M,'Ceftriaxona sem demora, após hemoculturas se não atrasar: tratar meningite bacteriana');junta(C,'Sepse','Convulsões e sequelas neurológicas')}
 if(x.nomes.length&&/tabag|cigarro|fuma|alcool/.test(semAc(p.anam?.hps||''))){cur='MEDIDAS COMUNS';junta(V,'Cessar o tabaco e o álcool: protegem o coração e os pulmões')}
-const al=semAc(String(p.anam?.alerg_med||p.alerg||''));
+const al=semAc(String(p.alerg||p.anam?.alerg_med||''));
 const adulto=+(p.anam?.idade||idade(p.nasc))>=18;const med=M.map(([d,m])=>[d,(m=>{const k=Object.keys(DOSES).find(k=>m.startsWith(k));if(!k)return m;const[rx,du]=DOSES[k];return adulto?`${rx}\n   Duração: ${du}\n   Justificação: ${m.replace(/^(Furosemida|Espironolactona): /,'')}`:m+'.\n   Criança: calcular a dose pelo peso segundo o protocolo'})(m)]).map(([d,m])=>[d,(m=>/penicilina|amox/.test(al)&&/Penicilina|amoxicilina|Ceftriaxona|ceftriaxona/.test(m)?'ATENÇÃO, alergia registada, rever: '+m:m)(m)]);
 const txt=l=>[...new Set(l.map(x=>x[0]))].map(d=>d+'\n'+l.filter(x=>x[0]==d).map((x,i)=>`${i+1}. ${x[1]}.`).join('\n')).join('\n\n');
 return{tger:txt(G),tmed:txt(med),compl:txt(C),prev:txt(V)}}
 function lista(){const q=$('q').value.toLowerCase();
 $('lista').innerHTML=D.map((p,i)=>(p.nome+p.nid).toLowerCase().includes(q)?`<button class="pac" data-i="${i}" aria-pressed="${i==sel}">${esc(p.nome)}<br><small>NID ${esc(p.nid)}</small></button>`:'').join('')||'<p>Nenhum doente encontrado. Registe-o abaixo.</p>'}
 function passo(d,l){const k=Object.keys(T),n=k[k.indexOf(tab)+d];return n?`<button type="button" data-t="${n}">${l}</button>`:''}
-function ficha(){const p=D[sel],[tit,cs,fmt]=T[tab],doc=DOC[tab];
-$('ficha').innerHTML=`<div class="box"><h2>${esc(p.nome)}</h2>${esc(p.sexo)}, ${idade(p.nasc)} anos. NID ${esc(p.nid)}. ${esc(p.cama)}<div class="${temAl(p.alerg)?'alerg':''}">${esc(textoAl(p.alerg))}</div>Diagnóstico: ${esc(p.diag)||'por definir'}</div>
+function ficha(){if(!D[sel]){$('ficha').innerHTML='<div class="box">Não há doentes. Registe um novo doente na lista à esquerda.</div>';return}const p=D[sel],[tit,cs,fmt]=T[tab],doc=DOC[tab];
+$('ficha').innerHTML=`<div class="box"><h2>${esc(p.nome)}</h2>${esc(p.sexo)}, ${idade(p.nasc)} anos. NID ${esc(p.nid)}. ${esc(p.cama)}<div class="${temAl(p.alerg)?'alerg':''}">${esc(textoAl(p.alerg))}</div>Diagnóstico: ${esc(p.diag)||'por definir'}<p><button type="button" data-edit>Editar doente</button> <button type="button" data-del>Eliminar doente</button></p></div>
 <nav>${Object.keys(T).map(k=>`<button data-t="${k}" aria-pressed="${k==tab}">${T[k][0]}</button>`).join('')}</nav>
-${tab=='notas'?painelEvolucao(p):''}<div class="box">${tab=='diag'?'<p><button type="button" data-resumo>Gerar resumo automático</button> <button type="button" data-dx>Sugerir diagnósticos</button></p><p><small>As sugestões são automáticas e têm de ser confirmadas pelo clínico.</small></p>':''}${tab=='plano'?'<p><button type="button" data-exames>Sugerir exames auxiliares</button> <button type="button" data-trat>Sugerir tratamento, complicações e prevenção</button></p><p><small>Doses de referência para adultos. Confirmar indicação, contra-indicações, função renal e protocolo antes de prescrever.</small></p>':''}<form id="reg">${cs.map(campo).join('')}<div class="full"><button class="pri">Guardar registo</button> <small id="estado" role="status"></small><p id="passos" hidden>${passo(-1,'← Anterior')} ${passo(1,'Próximo →')}</p></div></form>${erro?'<p role="alert">Não foi possível guardar neste navegador.</p>':''}</div>
+${tab=='notas'?painelEvolucao(p):''}<div class="box">${tab=='diag'?'<div class="sug"><div class="sugt">Sugestões automáticas</div><div class="sugb"><button type="button" data-resumo>Gerar resumo</button><button type="button" data-dx>Sugerir diagnósticos</button></div><small>As sugestões são automáticas e têm de ser confirmadas pelo clínico.</small></div>':''}${tab=='plano'?'<div class="sug"><div class="sugt">Sugestões automáticas</div><div class="sugb"><button type="button" data-exames>Exames auxiliares</button><button type="button" data-defprog>Diagnóstico definitivo e prognóstico</button><button type="button" data-trat>Tratamento, complicações e prevenção</button></div><small>As sugestões são automáticas e têm de ser confirmadas pelo clínico. Doses de referência para adultos: confirmar indicação, contra-indicações, função renal e protocolo antes de prescrever.</small></div>':''}<form id="reg">${cs.map(campo).join('')}<div class="full"><button class="pri">Guardar registo</button> <small id="estado" role="status"></small><p id="passos" hidden>${passo(-1,'← Anterior')} ${passo(1,'Próximo →')}</p></div></form>${erro?'<p role="alert">Não foi possível guardar neste navegador.</p>':''}</div>
 ${doc?'':`<div class="box">${p[tab].map(r=>`<div class="reg"><small>${esc(r.quando)}, ${esc(r.prof)}</small><br>${esc(fmt(r))}</div>`).reverse().join('')||'Ainda não há registos em '+tit.toLowerCase()+'.'}</div>`}`;
-if(doc){const v={alerg_med:p.alerg,nome:p.nome,sexo:p.sexo,idade:idade(p.nasc),...p[chave(tab)]},f=$('reg');for(const[n]of doc)if(n)f.elements[n].value=v[n]??'';if(f.elements.imc)f.elements.imc.readOnly=true}
-$('ficha').insertAdjacentHTML('beforeend','<div class="box"><button type="button" class="pri" id="word">Baixar em Word (só o preenchido)</button> <button type="button" id="wordTudo">Baixar em Word (formulário completo)</button> <small id="estadoWord" role="status"></small></div>')}
+if(doc){const v={alerg_med:p.alerg,nome:p.nome,sexo:p.sexo,idade:idade(p.nasc),...p[chave(tab)]},f=$('reg');for(const[n]of doc)if(n)f.elements[n].value=v[n]??'';if(f.elements.alerg_med)f.elements.alerg_med.value=p.alerg||'';if(f.elements.imc)f.elements.imc.readOnly=true;if(f.elements.gineco)ocultarGineco(f,p)}
+$('ficha').insertAdjacentHTML('beforeend','<div class="box"><button type="button" class="pri" id="word">Baixar em Word (só o preenchido)</button> <button type="button" id="wordTudo">Baixar em Word (formulário completo)</button> <small id="estadoWord" role="status"></small></div>');marcarSV();painelGCS();pintarPrior();painelObs();preencherId()}
 const paraISO=v=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v||'');if(!m)return'';const iso=`${m[3]}-${m[2]}-${m[1]}`,d=new Date(iso);return !isNaN(d)&&d.toISOString().slice(0,10)==iso&&d<=new Date()?iso:''};
 for(const p of D)if(/^\d{4}-\d\d-\d\d$/.test(p.anam?.data))p.anam.data=p.anam.data.split('-').reverse().join('/');
 const umaCasa=v=>{const n=parseFloat(String(v??'').replace(',','.'));return n?n.toFixed(1):v};
 for(const p of D){const x=p.exame;if(!x)continue;if(x.peso&&x.altura)x.imc=calcIMC(x.peso,x.altura);else if(x.imc)x.imc=umaCasa(x.imc)}
 document.addEventListener('change',e=>{const t=e.target;if(t.name!='imc')return;t.value=umaCasa(t.value);t.dispatchEvent(new Event('input',{bubbles:true}))});
 document.addEventListener('input',e=>{const t=e.target;if(!('data' in t.dataset))return;t.setCustomValidity('');const x=t.value.replace(/\D/g,'').slice(0,8);t.value=[x.slice(0,2),x.slice(2,4),x.slice(4)].filter(Boolean).join('/')});
-document.addEventListener('input',e=>{const f=e.target.form;if(!f||f.id!='reg'||!DOC[tab])return;const p=D[sel],n=e.target.name;(p[chave(tab)]||={})[n]=e.target.value;if((n=='nome'&&e.target.value.trim())||n=='sexo')p[n]=e.target.value;if(n=='alerg_med'){p.alerg=e.target.value;const b=document.querySelector('#ficha .box div');b.className=temAl(p.alerg)?'alerg':'';b.textContent=textoAl(p.alerg)}erro=false;if(n=='peso'||n=='altura'){const x=p.exame;x.imc=e.target.form.elements.imc.value=calcIMC(x.peso,x.altura)}save();$('estado').textContent=erro?'Não foi possível guardar':'Guardado automaticamente';if(n=='nome')lista()});
+document.addEventListener('input',e=>{const f=e.target.form;if(!f||f.id!='reg'||!DOC[tab]||!e.target.name)return;const p=D[sel],n=e.target.name;(p[chave(tab)]||={})[n]=e.target.value;if((n=='nome'&&e.target.value.trim())||n=='sexo')p[n]=e.target.value;if(n=='sexo'&&e.target.form.elements.gineco)ocultarGineco(e.target.form,p);if(n=='alerg_med'){p.alerg=e.target.value;const b=document.querySelector('#ficha .box div');b.className=temAl(p.alerg)?'alerg':'';b.textContent=textoAl(p.alerg)}erro=false;if((n=='peso'||n=='altura')&&f.elements.imc){const x=p[chave(tab)];x.imc=e.target.form.elements.imc.value=calcIMC(x.peso,x.altura)}save();$('estado').textContent=erro?'Não foi possível guardar':'Guardado automaticamente';if(n=='nome')lista()});
 $('novo').innerHTML=NP.map(campo).join('')+'<div class="full"><button class="pri">Registar doente</button></div>';
 $('q').oninput=lista;
-document.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('resumo' in b.dataset){const p=D[sel],d=p.diagForm;if(d?.resumo&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Substituir o resumo actual? Clique de novo';return}(p.diagForm||={}).resumo=gerarResumo(p);save();ficha();return}
+document.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+if('edit' in b.dataset){abrirEdicao();return}
+if('cancelaedit' in b.dataset){$('edit')?.remove();return}
+if('del' in b.dataset){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Eliminar definitivamente? Clique de novo';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Eliminar doente'}},5000);return}D.splice(sel,1);sel=Math.max(0,Math.min(sel,D.length-1));save();lista();ficha();return}
+if('resumo' in b.dataset){const p=D[sel],d=p.diagForm;if(d?.resumo&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Substituir o resumo actual? Clique de novo';return}(p.diagForm||={}).resumo=gerarResumo(p);save();ficha();return}
 if('dx' in b.dataset){const p=D[sel],d=p.diagForm||={},x=sugerirDx(p);if((d.sindr||d.dprov||d.ddif)&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Substituir os diagnósticos? Clique de novo';return}if(!x.sindr){b.textContent='Sem achados suficientes para sugerir';return}d.sindr=x.sindr;d.dprov=x.dprov;d.ddif=x.ddif;save();ficha();if(x.urg.length)$('estado').textContent='ATENÇÃO, avaliar já: '+x.urg.join('; ');return}
 if('exames' in b.dataset){const p=D[sel],d=p.plano||={},x=sugerirExames(p);if((d.lab||d.imag)&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Substituir os exames? Clique de novo';return}if(!x.lab&&!x.imag){b.textContent='Sem achados suficientes para sugerir';return}d.lab=x.lab;d.imag=x.imag;save();ficha();return}
+if('defprog' in b.dataset){const p=D[sel],d=p.plano||={},x=sugerirDefProg(p);if((d.ddef||d.progn)&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Substituir o diagnóstico definitivo e o prognóstico? Clique de novo';return}if(!x.ddef){b.textContent='Sem diagnóstico provisório para confirmar';return}d.ddef=x.ddef;d.progn=x.progn;save();ficha();return}
 if('trat' in b.dataset){const p=D[sel],d=p.plano||={},x=sugerirTrat(p),K=Object.keys(x);if(K.some(k=>d[k])&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Substituir o tratamento? Clique de novo';return}if(!K.some(k=>x[k])){b.textContent='Sem achados suficientes para sugerir';return}Object.assign(d,x);save();ficha();return}
 if(b.dataset.i)sel=+b.dataset.i;else if(b.dataset.t)tab=b.dataset.t;else return;const passou=b.closest('#passos');lista();ficha();if(passou)$('ficha').scrollIntoView()};
 document.onsubmit=e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
 if(f.id=='intern'){const iso=paraISO(v.data);if(!iso){const c=f.elements.data;c.setCustomValidity('Data inválida. Use dd/mm/aaaa.');c.reportValidity();return}D[sel].intern=iso;save();ficha();return}
 if(f.id=='novoex'){(D[sel].exames||=[]).push({nome:v.nome.trim(),pedido:hoje()});save();ficha();return}
+if(f.id=='edit'){const p=D[sel],iso=paraISO(v.nasc);if(!iso){const c=f.elements.nasc;c.setCustomValidity('Data inválida. Use dd/mm/aaaa.');c.reportValidity();return}if(D.some((q,i)=>i!=sel&&q.nid==v.nid)){alertaNid(f);return}
+Object.assign(p,{nome:v.nome.trim(),nid:v.nid.trim(),nasc:iso,sexo:v.sexo,cama:v.cama,alerg:v.alerg,diag:v.diag});
+if(p.anam){if('nome' in p.anam)p.anam.nome=p.nome;if('sexo' in p.anam)p.anam.sexo=p.sexo;if('idade' in p.anam)p.anam.idade=idade(p.nasc)}
+save();lista();ficha();return}
 if(f.id=='novo'){const iso=paraISO(v.nasc);if(!iso){const c=f.elements.nasc;c.setCustomValidity('Data inválida. Use dd/mm/aaaa.');c.reportValidity();return}v.nasc=iso;if(D.some(p=>p.nid==v.nid)){alertaNid(f);return}D.push({...v,notas:[],sinais:[],presc:[]});sel=D.length-1;f.reset();f.parentElement.open=false}
 else if(DOC[tab]){save();$('estado').textContent=erro?'Não foi possível guardar':'Registo guardado';$('passos').hidden=false;lista();return}
 else{const p=D[sel];p[tab].push({...v,quando:new Date().toLocaleString('pt-PT'),...(tab=='notas'?{dia:diaInt(p),dx:dxAtual(p),feitos:nomesEx(p,true),pend:nomesEx(p,false)}:{})})}
 save();lista();ficha();if(f.id=='reg')$('passos').hidden=false};
+function abrirEdicao(){const p=D[sel];$('edit')?.remove();const h=document.createElement('form');h.id='edit';h.className='box';
+h.innerHTML='<h3 class="full">Editar dados do doente</h3>'+NP.map(campo).join('')+'<div class="full"><button class="pri">Guardar alterações</button> <button type="button" data-cancelaedit>Cancelar</button></div>';
+document.querySelector('#ficha .box').after(h);const f=h.elements;
+f.nome.value=p.nome;f.nid.value=p.nid;f.nasc.value=p.nasc.split('-').reverse().join('/');f.sexo.value=p.sexo;f.cama.value=p.cama||'';f.alerg.value=p.alerg||'';f.diag.value=p.diag||'';f.nome.focus()}
 function alertaNid(f){const i=f.elements.nid;i.setCustomValidity('Este NID já existe.');i.reportValidity();i.oninput=()=>i.setCustomValidity('')}
 // ---- Exportar a história clínica em Word (.docx) ----
 const xml=s=>String(s??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -349,10 +575,10 @@ function corpoWord(p,completo){
 const linha=(x,l)=>x||completo?par(x||'________','',l):'';
 let c=par('História clínica','Title')+linha(p.nome,'Doente')+linha(p.nid,'NID')+linha(p.nasc.split('-').reverse().join('/')+' ('+idade(p.nasc)+' anos)','Data de nascimento')+linha(p.sexo,'Sexo')+linha(p.cama,'Serviço e cama')+(p.alerg||completo?par(textoAl(p.alerg)):'')+linha(p.diag,'Diagnóstico')+linha(p.intern?p.intern.split('-').reverse().join('/')+' (D'+diaInt(p)+')':'','Data de internamento');
 const exF=nomesEx(p,true),exP=nomesEx(p,false);if(exF||exP||completo)c+=par('Exames','Heading1')+linha(exF,'Feitos')+linha(exP,'Pendentes');
-for(const k of Object.keys(T)){const[tit,cs,fmt]=T[k];const titulo=par(tit,'Heading1'),antes=c.length;
-if(DOC[k]){const v={...(k=='anam'&&completo?{nome:p.nome,sexo:p.sexo,idade:idade(p.nasc),alerg_med:p.alerg}:{}),...p[chave(k)]};let sub='',bloco='';
+for(const k of Object.keys(T)){const[tit,cs,fmt]=T[k];const titulo=par(tit,'Heading1'),antes=c.length;if(k=='anam'&&!completo&&soId(p))continue;
+if(DOC[k]){const v={...(k=='anam'&&completo?{nome:p.nome,sexo:p.sexo,idade:idade(p.nasc),alerg_med:p.alerg}:{}),...p[chave(k)]};if((k=='urg'||k=='obs')&&(v.alerg_med!=null||completo))v.alerg_med=p.alerg;if(k=='urg'||k=='obs'){if(completo||Object.keys(p[k]||{}).length)Object.assign(v,comId(p,v))}let sub='',bloco='';
 const fecha=()=>{if(bloco){c+=(sub?par(sub,'Heading2'):'')+bloco}bloco=''};
-for(const[n,l,t]of cs){if(t=='h'){fecha();sub=l;continue}const x=String(v[n]??'').trim();if(x||completo)bloco+=par(x||'________','',l.replace(/ \(escolher.*\)$|, calculado$/,''))}
+for(const[n,l,t]of cs){if(t=='h'){fecha();sub=l;continue}if(n=='gineco'&&p.sexo!='Feminino')continue;const x0=String(v[n]??'').trim(),cl=classif(n,x0,idade(p.nasc)),x=cl?x0+' ('+cl+')':x0;if(x||completo)bloco+=par(x||'________','',l.replace(/ \(escolher.*\)$|, calculado$/,''))}
 fecha()}
 else c+=(p[k]||[]).map(x=>par(`${x.quando}, ${x.prof}`,'Heading2')+par(fmt(x))).join('');
 if(c.length>antes)c=c.slice(0,antes)+titulo+c.slice(antes);else if(completo)c+=titulo+par('Sem registo.')}
@@ -382,7 +608,7 @@ estado.textContent='Ficheiro Word criado.'}catch(x){estado.textContent=x?.code==
 // ---- Evolução clínica: internamento, diagnósticos anteriores e exames ----
 const hoje=()=>new Date().toLocaleDateString('pt-PT',{day:'2-digit',month:'2-digit',year:'numeric'});
 const diaInt=p=>{if(!p.intern)return 0;const[a,m,d]=p.intern.split('-').map(Number),h=new Date();return Math.round((Date.UTC(h.getFullYear(),h.getMonth(),h.getDate())-Date.UTC(a,m-1,d))/864e5)+1};
-const dxAtual=p=>[p.plano?.ddef&&'Definitivo: '+p.plano.ddef.trim(),p.diagForm?.dprov&&'Provisório: '+p.diagForm.dprov.trim().replace(/ — justificação:[^\n]*/g,''),p.diag&&'Registado: '+p.diag].filter(Boolean).join('\n');
+const dxAtual=p=>[p.plano?.ddef&&'Definitivo: '+p.plano.ddef.split('\n').filter(l=>!/^(Exames já feitos|Sem exames feitos)/.test(l)).join('\n').replace(/ \(confirmar com [^)]*\)/g,'').trim(),p.diagForm?.dprov&&'Provisório: '+p.diagForm.dprov.trim().replace(/ — justificação:[^\n]*/g,''),p.diag&&'Registado: '+p.diag].filter(Boolean).join('\n');
 const nomesEx=(p,feito)=>(p.exames||[]).filter(x=>!!x.feito==feito).map(x=>x.nome+(feito?` (${x.feito}${x.res?': '+x.res:''})`:` (pedido ${x.pedido})`)).join('; ');
 function painelEvolucao(p){
 const vistos=new Set(),antes=[];for(const r of p.notas)if(r.dx&&!vistos.has(r.dx)){vistos.add(r.dx);antes.push(`<div class="reg"><small>${esc(r.quando)}</small><br>${esc(r.dx)}</div>`)}
@@ -400,8 +626,93 @@ else if('rem' in d){if(!d.ok){d.ok=1;b.textContent='Remover? Clique de novo';ret
 else if('importar' in d){const l=`${p.plano?.lab||''}\n${p.plano?.imag||''}`.split('\n').map(x=>x.replace(/^\s*\d+[.)]\s*/,'').split(' — ')[0].trim()).filter(Boolean);
 if(!l.length){b.textContent='Não há exames escritos em "Exames e tratamento"';return}p.exames||=[];for(const nome of l)if(!p.exames.some(x=>x.nome==nome))p.exames.push({nome,pedido:hoje()})}
 else return;save();ficha()});
+// ---- Escala de coma de Glasgow (adultos): consulta e cálculo ----
+const GCS=[['Abertura dos olhos (O)',['Espontânea','Ao chamamento','À pressão ou dor','Ausente']],
+['Resposta verbal (V)',['Orientada','Confusa','Palavras inapropriadas','Sons incompreensíveis','Ausente']],
+['Resposta motora (M)',['Obedece a ordens','Localiza a dor','Retirada (flexão normal)','Flexão anormal (descorticação)','Extensão (descerebração)','Ausente']]];
+function painelGCS(){const f=$('reg');if(!f||!['urg','obs','exame'].includes(tab))return;
+const campoG=f.elements.glasgow?.closest('label');(campoG||f).insertAdjacentHTML(campoG?'afterend':'beforebegin',`<details id="gcs" class="full" style="margin:0 0 12px"><summary>Escala de coma de Glasgow (consultar e calcular)</summary>${GCS.map(([t,o])=>`<label style="display:block;margin-top:10px">${t}<select class="gcs"><option value="">Escolher</option>${o.map((x,i)=>`<option value="${o.length-i}">${o.length-i}: ${x}</option>`).join('')}</select></label>`).join('')}<p id="gcsT" role="status">Escolha os três itens para ver o total.</p>${f.elements.glasgow?'<button type="button" id="gcsUsar" disabled>Colocar o total no campo Glasgow</button>':''}<p><small>3–8 grave, 9–12 moderado, 13–14 ligeiro, 15 normal. Adultos. Item não avaliável: NT, não somar.</small></p></details>`)}
+const totalGCS=()=>{const v=[...document.querySelectorAll('.gcs')].map(x=>+x.value);return v.every(Boolean)?{v,t:v[0]+v[1]+v[2]}:null};
+document.addEventListener('change',e=>{if(!e.target.classList?.contains('gcs'))return;const r=totalGCS(),b=$('gcsUsar');if(b)b.disabled=!r;
+$('gcsT').innerHTML=r?`<b>Glasgow ${r.t}/15</b> (O${r.v[0]} V${r.v[1]} M${r.v[2]})`:'Escolha os três itens para ver o total.'});
+document.addEventListener('click',e=>{if(e.target.id!='gcsUsar')return;const r=totalGCS(),el=$('reg').elements.glasgow;if(!r)return;el.value=r.t;el.dispatchEvent(new Event('input',{bubbles:true}))});
+// ---- Cores da prioridade de triagem ----
+const CORES={Vermelho:['#c1121f','#fff'],Laranja:['#f77f00','#000'],Amarelo:['#ffd60a','#000'],Verde:['#1b7f3b','#fff'],Azul:['#1d4ed8','#fff']};
+function pintarPrior(){const el=$('reg')?.elements.prior;if(!el)return;const cor=v=>CORES[String(v).split(' ')[0]]||['',''];
+const MIN={Vermelho:'atendimento imediato',Laranja:'até 10 min',Amarelo:'até 60 min',Verde:'até 120 min',Azul:'até 240 min'};
+for(const o of el.options){[o.style.background,o.style.color]=cor(o.value);const t=MIN[o.value.split(' ')[0]];if(t){const v=o.value;o.value=v;o.textContent=v+': '+t}}
+[el.style.background,el.style.color]=cor(el.value);el.style.fontWeight=el.value?'700':'';el.closest('label').classList.add('full')}
+document.addEventListener('input',e=>{if(e.target.name=='prior')pintarPrior()});
+// ---- Sugestões na nota de observação de medicina ----
+function sugerirObs(p){const o=p.obs||{};
+const q={...p,anam:{queixa:o.queixa||o.motivo||'',hda:[o.motivo,o.hda].filter(Boolean).join('. '),hpp:o.passado||''},
+exame:{geral:o.geral||'',temp:o.temp,spo:o.spo,fr:o.fr,ta:o.ta,eresp_aus:o.resp||'',ecard_aus:o.cardio||'',mening:o.neuro||''},diagForm:{}};
+const x=sugerirDx(q),base=sugerirExames(q),trat=sugerirTrat(q),limpa=l=>l.split('\n').filter(Boolean).map(t=>t.replace(/^\d+\.\s*/,''));
+const h=semAc(positivos([o.motivo,o.queixa,o.hda].filter(Boolean).join('. '))),ex=semAc(positivos([o.geral,o.resp,o.cardio,o.abdom,o.neuro,o.outros].filter(Boolean).join('. '),true)),t=h+'. '+ex;
+const D=limpa(x.dprov),F=limpa(x.ddif),E=[...limpa(base.lab),...limpa(base.imag)].map(v=>v.replace(' — para confirmar ou descartar: ',' — justificação: confirmar ou descartar ')),U=[...x.urg];
+const junta=(nome,achado,dif,exames)=>{D.push(`${nome} — justificação: ${achado}.`);if(dif)F.push(`${dif}.`);E.push(...exames)};
+const g=String(o.glic||'').toLowerCase(),gn=parseFloat(g.replace(',','.')),mmol=/mg/.test(g)?gn/18:/mmol/.test(g)?gn:NaN;
+if(mmol<3.9){junta('Hipoglicemia','glicemia '+o.glic,'',['Repetir glicemia capilar após correcção — justificação: confirmar a resposta e detectar recorrência.']);U.push('hipoglicemia: corrigir já')}
+if(mmol>11.1)junta('Hiperglicemia (esclarecer diabetes ou descompensação)','glicemia '+o.glic,'Cetoacidose ou estado hiperosmolar',['Cetonas, gasometria se disponível e HbA1c — justificação: excluir cetoacidose e avaliar o controlo da diabetes.']);
+const m=/(\d{2,3})\s*[\/x]\s*(\d{2,3})/.exec(o.ta||'');
+if(m&&(+m[1]>=180||+m[2]>=110))junta('Crise hipertensiva','TA '+o.ta,'Emergência hipertensiva, se houver lesão de órgão',['ECG, exame de urina, creatinina e fundoscopia — justificação: procurar lesão do coração, rim e retina.']);
+if(/hemiparesia|hemiplegia|afasia|disartria|desvio da comissura|defice focal/.test(t)){junta('Acidente vascular cerebral','défice neurológico focal','Hipoglicemia ou lesão ocupando espaço',['TAC cranioencefálica urgente — justificação: distinguir AVC isquémico de hemorrágico e excluir outra lesão.']);U.push('défice neurológico focal')}
+if(/suores? noctur|emagrec|perda de peso|hemoptise|tosse[^.]*(semanas|mes)/.test(t))junta('Tuberculose pulmonar (suspeita)','sintomas respiratórios arrastados ou constitucionais','Neoplasia pulmonar',['GeneXpert da expectoração, radiografia do tórax e teste de HIV (isolar) — justificação: confirmar tuberculose, ver resistência à rifampicina e coinfecção.']);
+if(/sibil|pieira/.test(t))junta('Crise de asma ou DPOC agudizada','sibilos','Insuficiência cardíaca',['Débito expiratório máximo e radiografia do tórax — justificação: medir a gravidade e excluir pneumotórax ou infecção.']);
+if(/diarreia|vomito/.test(h))junta('Gastroenterite aguda','diarreia ou vómitos','Cólera ou abdómen agudo',['Electrólitos, ureia, creatinina e exame de fezes — justificação: avaliar desidratação, lesão renal e agente causal.']);
+if(/disuria|polaquiuria|dor lombar/.test(h))junta('Infecção urinária','queixas urinárias','Litíase urinária',['Exame de urina e urocultura — justificação: confirmar infecção e orientar o antibiótico.']);
+E.push('Hemograma, glicemia, ureia, creatinina e electrólitos — justificação: avaliação de base: anemia, infecção, glicemia, função renal e equilíbrio electrolítico.','Teste de malária e de HIV (com consentimento) — justificação: causas frequentes na região, que mudam o diagnóstico e o tratamento.');
+const num=l=>[...new Set(l)].map((v,i)=>`${i+1}. ${v}`).join('\n');
+// Moçambique: malária endémica, considerar sempre
+const lab=semAc([o.exfeitos,o.hda,o.outros].filter(Boolean).join('. ')),teste=r=>new RegExp('(tdr|mtdr|gota espessa|teste( rapido)?( de)? malaria|malaria)[^.;,\\n]{0,15}'+r).test(lab);
+const neg=teste('(negativ|\\(-\\))'),pos=!neg&&teste('(positiv|\\(\\+|\\+)');
+const sint=/febre|febril|calafrio|arrepio|cefaleia|mialgia|artralgia|vomito/.test(h)||Number(String(o.temp||'').replace(',','.'))>=37.8;
+const retira=l=>{for(let i=l.length-1;i>=0;i--)if(l[i].startsWith('Malária'))l.splice(i,1)};
+if(neg){retira(D);F.push('Malária — teste negativo; repetir se a suspeita se mantiver.')}
+else{if(pos){retira(D);retira(F);D.unshift('Malária — justificação: teste positivo.')}
+else if(sint&&!D.some(d=>d.startsWith('Malária')))D.push('Malária (suspeita) — justificação: sintomas compatíveis em zona endémica; confirmar com teste rápido.');
+else if(!sint)F.push('Malária — endémica em Moçambique; excluir com teste rápido.');
+const graves=[+o.glasgow>0&&+o.glasgow<15&&'alteração da consciência',/convuls/.test(t)&&'convulsões',/(^|[^n])icteric|ictericia/.test(t)&&'icterícia',/prostra|letarg/.test(t)&&'prostração',mmol<2.2&&'hipoglicemia',Number(String(o.temp||'').replace(',','.'))>=39.5&&'hiperpirexia',Number(o.spo||100)<90&&'dificuldade respiratória'].filter(Boolean);
+if((pos||sint)&&graves.length){D.push('Malária grave (a excluir com urgência) — justificação: '+graves.join(', ')+'.');U.push('possível malária grave')}}
+E.unshift('Teste rápido de malária ou gota espessa — justificação: malária é endémica em Moçambique.');
+const adulto=idade(p.nasc)>=18,R=[],tem=n=>D.some(d=>d.startsWith(n)),rx=(n,l)=>{if(tem(n))R.push(n.toUpperCase()+'\n'+(adulto?l:['Criança: calcular doses pelo peso segundo o protocolo']).map(v=>'- '+v).join('\n'))};
+rx('Hipoglicemia',['Consciente e a engolir: 15 a 20 g de açúcar por via oral','Alteração da consciência: glicose a 10 %, 150 a 200 mL EV em 15 min','Repetir glicemia 10 a 15 min depois; procurar a causa']);
+rx('Hiperglicemia',['Soro fisiológico 0,9 % conforme hidratação e função cardíaca','Insulina segundo o protocolo, só depois de conhecer o potássio']);
+rx('Crise hipertensiva',['Sem lesão de órgão: amlodipina 5 a 10 mg, VO; baixar a TA gradualmente em 24 a 48 h','Com lesão de órgão: tratamento EV em cuidados intensivos','Não usar nifedipina sublingual']);
+rx('Acidente vascular',['Jejum até testar a deglutição','Não dar aspirina antes da TAC excluir hemorragia','Não baixar a TA de forma brusca']);
+rx('Tuberculose',['Isolamento respiratório','Iniciar antituberculosos após confirmação, segundo o programa nacional']);
+rx('Crise de asma',['Salbutamol 5 mg nebulizado, repetir conforme a resposta','Prednisolona 40 a 50 mg, VO, 24/24 h, pelo menos 5 dias','Oxigénio: SpO₂ 94 a 98 % (DPOC: 88 a 92 %)']);
+rx('Gastroenterite',['Sais de reidratação oral','Se desidratação grave: lactato de Ringer EV','Vigiar diurese e electrólitos']);
+rx('Infecção urinária',['Cistite: nitrofurantoína 100 mg, VO, 12/12 h, 5 dias','Se febre ou dor lombar (pielonefrite): ceftriaxona 2 g, EV, 24/24 h']);
+if(!neg&&D.some(d=>d.startsWith('Malária'))&&!/MALÁRIA\n/.test(trat.tmed))rx('Malária',['Após teste positivo: arteméter-lumefantrina 20/120 mg, 4 comprimidos às 0, 8, 24, 36, 48 e 60 h (≥35 kg)','Se grave: artesunato 2,4 mg/kg EV às 0, 12 e 24 h, depois 1 vez por dia; passar a via oral quando tolerar','Gravidez no 1.º trimestre: confirmar a norma do MISAU em vigor']);
+const corpo=[trat.tmed.split('\n\n').filter(b=>!(neg&&b.startsWith('MALÁRIA'))).join('\n\n'),...R].filter(Boolean).join('\n\n');
+const terap=corpo&&[temAl(p.alerg)?'ALERGIAS REGISTADAS: '+p.alerg+'. Verificar cada medicamento.':'Confirmar alergias antes de prescrever.',p.sexo=='Feminino'&&idade(p.nasc)>=12&&idade(p.nasc)<=50?'Excluir gravidez antes de prescrever.':'',corpo].filter(Boolean).join('\n');
+return{dprov:num(D),ddif:num(F),expend:num(E),terap,urg:U}}
+function painelObs(){if(tab!='obs')return;const h=$('reg').elements.exfeitos?.closest('label').previousElementSibling;if(!h)return;
+h.insertAdjacentHTML('beforebegin','<div class="full sug"><div class="sugt">Sugestões automáticas</div><div class="sugb"><button type="button" data-obs="dx">Sugerir diagnóstico provisório</button><button type="button" data-obs="ex">Sugerir exames a pedir</button><button type="button" data-obs="tx">Sugerir terapêutica</button></div><small role="status" id="obsMsg">Preencha primeiro a história, os sinais vitais e o exame físico. Confirme sempre com o médico.</small></div>')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-obs]');if(!b)return;const p=D[sel],f=$('reg'),x=sugerirObs(p),campos={dx:['dprov','ddif'],ex:['expend'],tx:['terap']}[b.dataset.obs],msg=$('obsMsg');
+if(!x[campos[0]]){msg.textContent='Sem achados suficientes para sugerir um diagnóstico.';return}
+if(campos.some(n=>f.elements[n].value.trim())&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Substituir o que está escrito? Clique de novo';return}
+for(const n of campos){f.elements[n].value=x[n];f.elements[n].dispatchEvent(new Event('input',{bubbles:true}))}
+msg.textContent=(x.urg.length?'ATENÇÃO, avaliar já: '+x.urg.join('; ')+'. ':'')+'Preenchido em baixo: reveja e confirme.'});
+// ---- Identificação nas notas de entrada ----
+const PART=['raca','civil','bairro','escol','profissao','natural','nacion','relig','contacto'];
+const partilhado=(p,k)=>p.ident?.[k]??(p.anam?.[k]||p.urg?.[k]||p.obs?.[k]||'');
+const idNota=p=>({nome:p.nome,nid:p.nid,sexo:p.sexo,idade:idade(p.nasc),...Object.fromEntries(PART.map(k=>[k,partilhado(p,k)]))});
+// o que se escreve num separador passa para os outros
+document.addEventListener('input',e=>{const t=e.target,n=t.name;if(t.form?.id!='reg'||!['anam','urg','obs'].includes(tab)||!PART.includes(n))return;const p=D[sel];
+(p.ident||={})[n]=t.value;(p.anam||={})[n]=t.value;for(const k of['urg','obs'])if(p[k]&&n in p[k])p[k][n]=t.value;save()});
+const comId=(p,v)=>{const r={...v};for(const[k,x]of Object.entries(idNota(p)))r[k]=x||'';return r};
+function preencherId(){if(!['anam','urg','obs'].includes(tab))return;const f=$('reg'),p=D[sel],v=idNota(p);
+for(const k of tab=='anam'?PART:Object.keys(v))if(f.elements[k])f.elements[k].value=v[k];if(tab!='anam')f.elements.nid.readOnly=f.elements.idade.readOnly=true}
+// anamnese só com identificação repassada não conta como preenchida
+const soId=p=>Object.entries(p.anam||{}).every(([n,x])=>PART.includes(n)||!x);
+// História ginecológica: fechada por defeito; não existe no sexo masculino
+function ocultarGineco(f,p){const l=f.elements.gineco.closest('label');let d=l.closest('details');
+if(!d){d=document.createElement('details');d.className='full';d.innerHTML='<summary>História ginecológica (tocar para abrir)</summary>';l.before(d);d.append(l)}
+d.style.display=p.sexo=='Feminino'?'':'none'}
 // Ecrã de entrada. Protecção simples no navegador: não substitui autenticação num servidor.
-const HASH='88d272e56ea9a39b65894586d8b8a20b63805a599976f545adb32b28234446cb';
+const HASH='a761335bb061861dcdefa44e8d62a9beced8a309e39e9601c02e123ddb19d37e';
 const abrir=()=>{document.body.classList.remove('fechado');lista();ficha()};
 const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 $('login').onsubmit=async e=>{e.preventDefault();e.stopPropagation();const c=$('senha');
@@ -409,6 +720,31 @@ if(await sha(c.value)==HASH){c.value='';$('errosenha').textContent='';try{sessio
 $('sair').onclick=e=>{e.stopPropagation();try{sessionStorage.removeItem(K+'-ok')}catch(e){}document.body.classList.add('fechado');$('senha').value='';$('senha').focus()};
 let aberto=false;try{aberto=sessionStorage.getItem(K+'-ok')=='1'}catch(e){}
 if(aberto)abrir();else $('senha').focus();
+</script>
+<div id="imp"></div>
+<script>
+(()=>{
+const e=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const bd=document.getElementById.bind(document);
+const chv=t=>typeof chave=='function'?chave(t):t;
+function montar(){const p=D[sel];if(!p)return'';
+let h=`<h1>História clínica: ${e(p.nome)}</h1><p>NID ${e(p.nid)}. Impresso em ${new Date().toLocaleString('pt-PT')}. Documento de demonstração, sem valor clínico.</p>`;
+if(p.alerg)h+=`<p><b>Alergias: ${e(p.alerg)}</b></p>`;
+for(const t of['urg','obs','anam','exame','diag','plano']){const d=DOC[t];if(!d||(t=='anam'&&soId(p)))continue;
+const v={nome:p.nome,sexo:p.sexo,idade:idade(p.nasc),...(p[chv(t)]||{})};if((t=='urg'||t=='obs')&&v.alerg_med!=null)v.alerg_med=p.alerg;if((t=='urg'||t=='obs')&&Object.keys(p[t]||{}).length)Object.assign(v,comId(p,v));let sec='',tit='';
+for(const[n,l,tp]of d){if(tp=='h'){tit=l;continue}if(n=='gineco'&&p.sexo!='Feminino')continue;const x=v[n];if(x==null||x==='')continue;if(tit){sec+=`<h2>${e(tit)}</h2>`;tit=''}sec+=`<p><b>${e(l)}:</b> ${e(x)}${classif(n,x,idade(p.nasc))?' ('+e(classif(n,x,idade(p.nasc)))+')':''}</p>`}
+h+=sec}
+for(const k of['notas','sinais','presc']){const L=p[k]||[];if(!L.length)continue;h+=`<h2>${e(T[k][0])}</h2>`;
+for(const r of L)try{h+=`<p><b>${e(r.quando)}, ${e(r.prof)}:</b> ${e(T[k][2](r))}</p>`}catch(x){}}
+return h}
+bd('bImp').onclick=()=>{bd('imp').innerHTML=montar();window.print()};
+bd('bCop').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='copia-historia-clinica-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+bd('bRes').onclick=()=>bd('fRes').click();
+bd('fRes').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
+try{const n=JSON.parse(await f.text());if(!Array.isArray(n)||!n.every(x=>x&&typeof x.nome=='string'&&typeof x.nid=='string'))throw 0;
+if(!confirm('Substituir os dados actuais pelos da cópia ('+n.length+' doentes)?'))return;
+D.splice(0,D.length,...n);sel=0;save();lista();ficha()}catch(x){alert('Ficheiro inválido. Escolha uma cópia de segurança criada por esta página.')}};
+})();
 </script>
 </body>
 </html>
