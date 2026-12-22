@@ -413,7 +413,9 @@ plano:['VII a XII. Exames e tratamento',DOC.plano],
 notas:['Evolução clínica',[['s','Subjectivo (queixas)','area',1],['o','Objectivo (exame)','area'],['a','Avaliação','area'],['p','Plano','area'],['prof','Profissional','',1]],r=>[r.dia&&'Dia de internamento: D'+r.dia,r.dx&&'Diagnósticos:\n'+r.dx,`S: ${r.s}\nO: ${r.o}\nA: ${r.a}\nP: ${r.p}`,r.feitos&&'Exames feitos: '+r.feitos,r.pend&&'Exames pendentes: '+r.pend].filter(Boolean).join('\n')],
 sinais:['Sinais vitais',[['ta','Tensão arterial (mmHg)'],['fc','Freq. cardíaca (bpm)','number'],['fr','Freq. respiratória (cpm)','number'],['temp','Temperatura (°C)','number'],['spo','SpO₂ (%)','number'],['prof','Profissional','',1]],r=>`TA ${r.ta||'—'}${clTxt('ta',r.ta)}, FC ${r.fc||'—'}${clTxt('fc',r.fc)}, FR ${r.fr||'—'}${clTxt('fr',r.fr)}, T ${r.temp||'—'} °C${clTxt('temp',r.temp)}, SpO₂ ${r.spo||'—'} %${clTxt('spo',r.spo)}`],
 presc:['Prescrições',[['med','Medicamento','',1],['dose','Dose','',1],['via','Via','',1],['freq','Frequência','',1],['dur','Duração do tratamento','',1],['prof','Prescritor','',1]],r=>`${r.med} ${r.dose}, ${r.via}, ${r.freq}${r.dur?', duração: '+r.dur:''}`]};
-const NP=[['nome','Nome completo','',1],['nid','NID','',1],['nasc','Data de nascimento','date',1],['sexo','Sexo','sexo'],['cama','Serviço e cama'],['alerg','Alergias'],['diag','Diagnóstico']];
+const nascIdade=v=>{const a=Number(v);return String(v).trim()!==''&&Number.isInteger(a)&&a>=0&&a<=120?(new Date().getFullYear()-a)+'-01-01':''};
+const idadeInvalida=f=>{const c=f.elements.idade;c.setCustomValidity('Idade inválida. Escreva os anos, de 0 a 120.');c.reportValidity();c.oninput=()=>c.setCustomValidity('')};
+const NP=[['nome','Nome completo','',1],['nid','NID','',1],['idade','Idade (anos)','number',1],['sexo','Sexo','sexo'],['cama','Serviço e cama'],['alerg','Alergias'],['diag','Diagnóstico']];
 const idade=d=>{const n=new Date(d),h=new Date();let i=h.getFullYear()-n.getFullYear();if(h<new Date(h.getFullYear(),n.getMonth(),n.getDate()))i--;return i};
 const semAc=v=>v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function positivos(v,exame){return String(v??'').split(/\.(?!\d)|[;\n]+|\bmas\b/).map(fr=>{let neg=false;return fr.split(/,(?!\d)/).filter(seg=>{const x=semAc(seg);if(/\b(nega|desconhece)\b/.test(x)){neg=true;return false}if(/\b(refere|apresenta)\b/.test(x))neg=false;return !neg&&!/\b(sem|nao)\b|\b(ausent|negativ)/.test(x)&&!(exame&&/\b(normal|normais|normo|mantid|preservad|conservad|simetric|integr|limp|bem|consciente|atipic|claro pulmonar|som claro)/.test(x))}).join(',').trim()}).filter(Boolean).join('. ')}
@@ -555,18 +557,18 @@ if(b.dataset.i)sel=+b.dataset.i;else if(b.dataset.t)tab=b.dataset.t;else return;
 document.onsubmit=e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
 if(f.id=='intern'){const iso=paraISO(v.data);if(!iso){const c=f.elements.data;c.setCustomValidity('Data inválida. Use dd/mm/aaaa.');c.reportValidity();return}D[sel].intern=iso;save();ficha();return}
 if(f.id=='novoex'){(D[sel].exames||=[]).push({nome:v.nome.trim(),pedido:hoje()});save();ficha();return}
-if(f.id=='edit'){const p=D[sel],iso=paraISO(v.nasc);if(!iso){const c=f.elements.nasc;c.setCustomValidity('Data inválida. Use dd/mm/aaaa.');c.reportValidity();return}if(D.some((q,i)=>i!=sel&&q.nid==v.nid)){alertaNid(f);return}
+if(f.id=='edit'){const p=D[sel],iso=p.nasc&&String(idade(p.nasc))===v.idade?p.nasc:nascIdade(v.idade);if(!iso){idadeInvalida(f);return}if(D.some((q,i)=>i!=sel&&q.nid==v.nid)){alertaNid(f);return}
 Object.assign(p,{nome:v.nome.trim(),nid:v.nid.trim(),nasc:iso,sexo:v.sexo,cama:v.cama,alerg:v.alerg,diag:v.diag});
 if(p.anam){if('nome' in p.anam)p.anam.nome=p.nome;if('sexo' in p.anam)p.anam.sexo=p.sexo;if('idade' in p.anam)p.anam.idade=idade(p.nasc)}
 save();lista();ficha();return}
-if(f.id=='novo'){const iso=paraISO(v.nasc);if(!iso){const c=f.elements.nasc;c.setCustomValidity('Data inválida. Use dd/mm/aaaa.');c.reportValidity();return}v.nasc=iso;if(D.some(p=>p.nid==v.nid)){alertaNid(f);return}D.push({...v,notas:[],sinais:[],presc:[]});sel=D.length-1;f.reset();f.parentElement.open=false}
+if(f.id=='novo'){const iso=nascIdade(v.idade);if(!iso){idadeInvalida(f);return}v.nasc=iso;delete v.idade;if(D.some(p=>p.nid==v.nid)){alertaNid(f);return}D.push({...v,notas:[],sinais:[],presc:[]});sel=D.length-1;f.reset();f.parentElement.open=false}
 else if(DOC[tab]){save();$('estado').textContent=erro?'Não foi possível guardar':'Registo guardado';$('passos').hidden=false;lista();return}
 else{const p=D[sel];p[tab].push({...v,quando:new Date().toLocaleString('pt-PT'),...(tab=='notas'?{dia:diaInt(p),dx:dxAtual(p),feitos:nomesEx(p,true),pend:nomesEx(p,false)}:{})})}
 save();lista();ficha();if(f.id=='reg')$('passos').hidden=false};
 function abrirEdicao(){const p=D[sel];$('edit')?.remove();const h=document.createElement('form');h.id='edit';h.className='box';
 h.innerHTML='<h3 class="full">Editar dados do doente</h3>'+NP.map(campo).join('')+'<div class="full"><button class="pri">Guardar alterações</button> <button type="button" data-cancelaedit>Cancelar</button></div>';
 document.querySelector('#ficha .box').after(h);const f=h.elements;
-f.nome.value=p.nome;f.nid.value=p.nid;f.nasc.value=p.nasc.split('-').reverse().join('/');f.sexo.value=p.sexo;f.cama.value=p.cama||'';f.alerg.value=p.alerg||'';f.diag.value=p.diag||'';f.nome.focus()}
+f.nome.value=p.nome;f.nid.value=p.nid;f.idade.value=idade(p.nasc);f.sexo.value=p.sexo;f.cama.value=p.cama||'';f.alerg.value=p.alerg||'';f.diag.value=p.diag||'';f.nome.focus()}
 function alertaNid(f){const i=f.elements.nid;i.setCustomValidity('Este NID já existe.');i.reportValidity();i.oninput=()=>i.setCustomValidity('')}
 // ---- Exportar a história clínica em Word (.docx) ----
 const xml=s=>String(s??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -574,7 +576,7 @@ const run=(t,b)=>`<w:r>${b?'<w:rPr><w:b/></w:rPr>':''}${String(t).split('\n').ma
 const par=(t,estilo,rotulo)=>`<w:p>${estilo?`<w:pPr><w:pStyle w:val="${estilo}"/></w:pPr>`:''}${rotulo?run(rotulo+': ',1):''}${run(t)}</w:p>`;
 function corpoWord(p,completo){
 const linha=(x,l)=>x||completo?par(x||'________','',l):'';
-let c=par('História clínica','Title')+linha(p.nome,'Doente')+linha(p.nid,'NID')+linha(p.nasc.split('-').reverse().join('/')+' ('+idade(p.nasc)+' anos)','Data de nascimento')+linha(p.sexo,'Sexo')+linha(p.cama,'Serviço e cama')+(p.alerg||completo?par(textoAl(p.alerg)):'')+linha(p.diag,'Diagnóstico')+linha(p.intern?p.intern.split('-').reverse().join('/')+' (D'+diaInt(p)+')':'','Data de internamento');
+let c=par('História clínica','Title')+linha(p.nome,'Doente')+linha(p.nid,'NID')+linha(idade(p.nasc)+' anos','Idade')+linha(p.sexo,'Sexo')+linha(p.cama,'Serviço e cama')+(p.alerg||completo?par(textoAl(p.alerg)):'')+linha(p.diag,'Diagnóstico')+linha(p.intern?p.intern.split('-').reverse().join('/')+' (D'+diaInt(p)+')':'','Data de internamento');
 const exF=nomesEx(p,true),exP=nomesEx(p,false);if(exF||exP||completo)c+=par('Exames','Heading1')+linha(exF,'Feitos')+linha(exP,'Pendentes');
 for(const k of Object.keys(T)){const[tit,cs,fmt]=T[k];const titulo=par(tit,'Heading1'),antes=c.length;if(k=='anam'&&!completo&&soId(p))continue;
 if(DOC[k]){const v={...(k=='anam'&&completo?{nome:p.nome,sexo:p.sexo,idade:idade(p.nasc),alerg_med:p.alerg}:{}),...p[chave(k)]};if((k=='urg'||k=='obs')&&(v.alerg_med!=null||completo))v.alerg_med=p.alerg;if(k=='urg'||k=='obs'){if(completo||Object.keys(p[k]||{}).length)Object.assign(v,comId(p,v))}let sub='',bloco='';
